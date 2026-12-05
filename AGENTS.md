@@ -104,22 +104,23 @@ via GlobalLaunchDefaults; existing profiles only get the flag if the user sets i
 
 ## Tech stack
 
-- **Language/SDK**: C# (LangVersion preview), .NET 10.
-- **UI**: .NET MAUI 10.0.90 (`Microsoft.Maui.Controls`), Windows desktop (`net10.0-windows10.0.19041.0`, `WindowsPackageType=None`); the csproj also targets Android/iOS/Mac Catalyst — validation runs on the Windows target framework.
-- **MVVM**: CommunityToolkit.MVVM 8.4.2 (`[ObservableProperty]`/`[RelayCommand]` source generation) + CommunityToolkit.Maui 15.0.0 (`FolderPicker` is in `CommunityToolkit.Maui.Storage`; API: `FolderPicker.Default.PickAsync()` → `result.IsSuccessful`/`result.Folder.Path`).
-- **Data**: Microsoft.Data.Sqlite 10.0.11 + Dapper 2.1.79.
+- **Language/SDK**: C# (LangVersion preview), .NET 11.
+- **UI**: .NET MAUI 11.0.10 (`Microsoft.Maui.Controls`), Windows desktop (`net11.0-windows10.0.19041.0`, `WindowsPackageType=None`); the csproj also targets Android/iOS/Mac Catalyst — validation runs on the Windows target framework.
+- **MVVM**: CommunityToolkit.MVVM 8.4.2 (`[ObservableProperty]`/`[RelayCommand]` source generation) + CommunityToolkit.Maui 17.0.0 (`FolderPicker` is in `CommunityToolkit.Maui.Storage`; API: `FolderPicker.Default.PickAsync()` → `result.IsSuccessful`/`result.Folder.Path`).
+- **Data**: Microsoft.Data.Sqlite 11.0.0 + Dapper 2.1.100. SkiaSharp.Views.Maui.Controls 4.157.0.
 - **Icons**: FontAwesome6 Free Solid (`FontFamily="FontAwesomeSolid"`), registered in `MauiProgram.cs`; flyout glyphs via `TitleToGlyphConverter` in `AppShell.xaml`.
 - **Styles**: `Resources/Styles/Styles.xaml` + app styles (`SectionTitle`, `PanelBorder`, `TableHeaderLabel`, `TableRowBorder`, `RowButton`, `DangerButton`, `FieldLabel`, `FieldEntry`, `FieldPicker`, `LogLabel`). English UI text.
 
 ## Building and validation
 
 ```powershell
-dotnet build src/LlamaCppStarterApp -f net10.0-windows10.0.19041.0   # should have 0 warnings / 0 errors
-dotnet run --project src/LlamaCppStarterApp -f net10.0-windows10.0.19041.0
+dotnet build src/LlamaCppStarterApp -f net11.0-windows10.0.19041.0   # should have 0 warnings / 0 errors
+dotnet run --project src/LlamaCppStarterApp -f net11.0-windows10.0.19041.0
 ```
 
 - There is intentionally **no test project** (per user). `LlamaServerCommandBuilder` is pure static → manually verify changes (e.g. with a temporary console project linking the source files; remove it afterward).
 - In this MAUI version, `LineBreakMode` has no `TailTrunc` (use `CharacterWrap`); `ScrollBarVisibility` has no `Auto` (use `Default`/`Hidden`/`Visible`).
+- .NET 11's CsWinRT source generator raises `CsWinRT1032` for collection expressions targeting an interface: use `new[] { ... }` instead (e.g. `ModelsViewModel.MmprojModeOptions`, `RuntimeMetricSummaryTracker.SlotCounters`).
 - Compiled bindings (`x:DataType`) are enabled; check new XAML bindings for MAUIX errors during the build.
 
 ## Conventions

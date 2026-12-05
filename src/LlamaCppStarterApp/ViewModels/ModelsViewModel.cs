@@ -107,11 +107,7 @@ public partial class ModelsViewModel : BaseViewModel
 
     /// <summary>Picker option list (labels double as option text; see MmprojModePickerConverter).</summary>
     public static readonly IReadOnlyList<string> MmprojModeOptions =
-    [
-        MmprojModePickerConverter.Auto,
-        MmprojModePickerConverter.Off,
-        MmprojModePickerConverter.Custom
-    ];
+        new[] { MmprojModePickerConverter.Auto, MmprojModePickerConverter.Off, MmprojModePickerConverter.Custom };
 
     internal async Task EnsureLoadedAsync()
     {

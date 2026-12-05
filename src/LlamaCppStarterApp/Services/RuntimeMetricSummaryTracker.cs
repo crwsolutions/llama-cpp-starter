@@ -293,7 +293,7 @@ public sealed class RuntimeMetricSummaryTracker
     private static IReadOnlyList<RuntimeSlotCounterSnapshot> SlotCounters(RuntimeSlotSnapshot snapshot)
         => snapshot.SlotCounters is { Count: > 0 } counters
             ? counters
-            : [new RuntimeSlotCounterSnapshot("aggregate", "", snapshot.PromptTokensProcessed, snapshot.GeneratedTokens, snapshot.IsProcessing)];
+            : new[] { new RuntimeSlotCounterSnapshot("aggregate", "", snapshot.PromptTokensProcessed, snapshot.GeneratedTokens, snapshot.IsProcessing) };
 
     private static double SlotCounterDelta(double current, double previous, string currentTaskId, string previousTaskId)
     {
