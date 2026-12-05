@@ -221,9 +221,12 @@ public class ModelScannerService
             : ProfileParameters.GlobalLaunchDefaults;
 
         var hasMtp = await Task.Run(() => HasModelMtp(model));
-        return hasMtp
-            ? parameters.Clone()
-            : parameters.WithoutMtpSpec();
+        var seed = hasMtp ? parameters.Clone() : parameters.WithoutMtpSpec();
+
+        // AppSettings rows seeded before the LogColors parameter existed lack the key;
+        // every seed must force ANSI colors so the Overview log renders colored.
+        seed.LogColors ??= ProfileParameters.GlobalLaunchDefaults.LogColors;
+        return seed;
     }
 
     /// <summary>Same detection as the capability "MTP" chip (per selection, not stored in the metadata blob).</summary>
