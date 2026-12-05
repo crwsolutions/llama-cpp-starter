@@ -123,6 +123,46 @@ public static class ModelCompanionService
         return HasPositiveNextNPredictLayers(GgufMetadataReader.TryRead(modelPath));
     }
 
+    // --- Split (multipart) GGUF models ---
+
+    /// <summary>
+    /// True when the file is one part of a split GGUF set, i.e. its name ends in
+    /// `-NNNNN-of-MMMMM.gguf` (e.g. `Model-Q4_K_M-00001-of-00002.gguf`). The first
+    /// part (`-00001-of-…`) is the entry point llama-server loads; later parts are
+    /// pulled in automatically and must not be listed as separate models.
+    /// </summary>
+    public static bool IsSplitPart(string file)
+        => SplitMatch(file).Success;
+
+    /// <summary>
+    /// True when the file is the first part of a split set (`-00001-of-MMMMM.gguf`).
+    /// Only the first part is stored as the model's path; llama-server loads the rest.
+    /// </summary>
+    public static bool IsFirstSplitPart(string file)
+    {
+        var match = SplitMatch(file);
+        return match.Success && match.Groups["part"].Value.TrimStart('0') == "1";
+    }
+
+    /// <summary>
+    /// The set key that groups all parts of one split model: the file name with the
+    /// trailing `-NNNNN-of-MMMMM` removed (e.g. `Model-Q4_K_M`). Null when the file is
+    /// not a split part. Used to sum sizes across the parts of the same set.
+    /// </summary>
+    public static string? SplitSetKey(string file)
+    {
+        var match = SplitMatch(file);
+        return match.Success ? match.Groups["base"].Value : null;
+    }
+
+    // Matches a trailing "-NNNNN-of-MMMMM" split suffix (5+ digits, case-insensitive).
+    // "base" = the name before the suffix; "part" = the part number.
+    private static readonly System.Text.RegularExpressions.Regex SplitRegex =
+        new(@"(?<base>.*?)-(?<part>\d{5,})-of-(?<total>\d{5,})$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+    private static System.Text.RegularExpressions.Match SplitMatch(string file)
+        => SplitRegex.Match(Path.GetFileNameWithoutExtension(file));
+
     // --- Name markers ---
 
     public static bool LooksLikeVisionProjectorName(string name)

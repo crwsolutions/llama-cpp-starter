@@ -45,6 +45,21 @@ public class ModelScannerService
             var dirs = Directory.EnumerateFiles(directory, "*.gguf", options)
                 .OrderBy(f => f, StringComparer.OrdinalIgnoreCase);
 
+            // Split (multipart) GGUF sets: only the first part (-00001-of-…) is a model;
+            // llama-server loads the rest automatically. Sum their sizes for the entry.
+            var splitSizes = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+            foreach (var file in Directory.EnumerateFiles(directory, "*.gguf", options))
+            {
+                if (ModelCompanionService.IsSplitPart(file) && !ModelCompanionService.IsFirstSplitPart(file))
+                {
+                    var key = ModelCompanionService.SplitSetKey(file);
+                    if (key is not null)
+                    {
+                        splitSizes[key] = splitSizes.GetValueOrDefault(key) + new FileInfo(file).Length;
+                    }
+                }
+            }
+
             foreach (var file in dirs)
             {
                 if (!IsModelGguf(file))
@@ -53,7 +68,23 @@ public class ModelScannerService
                     continue;
                 }
 
-                models.Add(await Task.Run(() => BuildModel(directory, file, scannedAt)));
+                // Skip later parts of a split set (they are not standalone models).
+                if (ModelCompanionService.IsSplitPart(file) && !ModelCompanionService.IsFirstSplitPart(file))
+                {
+                    continue;
+                }
+
+                var extraBytes = 0L;
+                if (ModelCompanionService.IsSplitPart(file))
+                {
+                    var key = ModelCompanionService.SplitSetKey(file);
+                    if (key is not null)
+                    {
+                        splitSizes.TryGetValue(key, out extraBytes);
+                    }
+                }
+
+                models.Add(await Task.Run(() => BuildModel(directory, file, scannedAt, extraBytes)));
             }
         }
 
@@ -85,7 +116,7 @@ public class ModelScannerService
         return all;
     }
 
-    private static Model BuildModel(string root, string file, long scannedAt)
+    private static Model BuildModel(string root, string file, long scannedAt, long extraSplitBytes = 0)
     {
         var metadata = GgufMetadataReader.TryRead(file);
         var quant = ModelCompanionService.InferQuant(file);
@@ -95,13 +126,25 @@ public class ModelScannerService
             quant = string.IsNullOrWhiteSpace(fileType) ? "unknown" : fileType.ToUpperInvariant();
         }
 
+        // Strip the split suffix (-NNNNN-of-MMMMM) from the display name so a split
+        // model reads as "Qwen4 35B A3B UD Q4 K M", not "... 00001 Of 00002".
+        var displayName = Path.GetFileNameWithoutExtension(file);
+        if (ModelCompanionService.IsSplitPart(file))
+        {
+            var setKey = ModelCompanionService.SplitSetKey(file);
+            if (!string.IsNullOrEmpty(setKey))
+            {
+                displayName = setKey;
+            }
+        }
+
         return new Model
         {
             Path = file,
             ModelId = ModelCompanionService.ModelIdForPath(root, file),
-            Name = ModelCompanionService.FriendlyName(Path.GetFileNameWithoutExtension(file)),
+            Name = ModelCompanionService.FriendlyName(displayName),
             Quant = quant,
-            SizeBytes = new FileInfo(file).Length,
+            SizeBytes = new FileInfo(file).Length + extraSplitBytes,
             MmprojPath = FindMmproj(Path.GetDirectoryName(file)),
             ScannedAt = scannedAt,
             MetadataJson = BuildMetadataJson(file, quant, scannedAt, metadata)
