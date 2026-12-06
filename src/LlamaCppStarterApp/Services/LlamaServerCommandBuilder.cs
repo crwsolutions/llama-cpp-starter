@@ -268,7 +268,7 @@ public static class LlamaServerCommandBuilder
             args.Add("off");
         }
 
-        // --chat-template-kwargs (Thinking picker low/medium/xhigh; null = flag not passed).
+        // --chat-template-kwargs (Thinking picker low/medium/high/xhigh; null = flag not passed).
         // The JSON value is passed verbatim as one ArgumentList element (no extra quoting:
         // the process argv must be exactly the JSON object string, e.g. {"reasoning_effort": "low"}).
         var chatTemplateKwargs = ChatTemplateKwargsFor(p.ThinkingLevel);
@@ -299,11 +299,11 @@ public static class LlamaServerCommandBuilder
     /// <summary>
     /// --chat-template-kwargs JSON value for a Thinking picker level (null = flag not passed).
     /// "off" has its own --reasoning off flag (kwargs enable_thinking is deprecated);
-    /// low/medium/xhigh → {"reasoning_effort": "&lt;level&gt;"}.
+    /// low/medium/high/xhigh → {"reasoning_effort": "&lt;level&gt;"}.
     /// </summary>
     private static string? ChatTemplateKwargsFor(string? thinkingLevel) => thinkingLevel switch
     {
-        "low" or "medium" or "xhigh" => $"{{\"reasoning_effort\": \"{thinkingLevel}\"}}",
+        "low" or "medium" or "high" or "xhigh" => $"{{\"reasoning_effort\": \"{thinkingLevel}\"}}",
         _ => null
     };
 }

@@ -30,7 +30,7 @@ public partial class ProfileParameters : ObservableObject
     public static readonly IReadOnlyList<string> CacheTypeOptions = new[] { DefaultPlaceholder }.Concat(CacheTypes).ToArray();
     public static readonly IReadOnlyList<string> SpecTypeOptions = new[] { DefaultPlaceholder }.Concat(SpecTypes).ToArray();
     public static readonly IReadOnlyList<string> RopeScalingOptions = new[] { DefaultPlaceholder }.Concat(RopeScalingValues).ToArray();
-    public static readonly IReadOnlyList<string> ThinkingValues = new[] { "off", "low", "medium", "xhigh" };
+    public static readonly IReadOnlyList<string> ThinkingValues = new[] { "off", "low", "medium", "high", "xhigh" };
     public static readonly IReadOnlyList<string> ThinkingOptions = new[] { DefaultPlaceholder }.Concat(ThinkingValues).ToArray();
     public static readonly IReadOnlyList<string> LogColorsValues = new[] { "on", "off", "auto" };
     public static readonly IReadOnlyList<string> LogColorsOptions = new[] { DefaultPlaceholder }.Concat(LogColorsValues).ToArray();
@@ -180,7 +180,7 @@ public partial class ProfileParameters : ObservableObject
     // --- Thinking ---
 
     /// <summary>
-    /// Thinking level (off = --reasoning off; low/medium/xhigh = --chat-template-kwargs
+    /// Thinking level (off = --reasoning off; low/medium/high/xhigh = --chat-template-kwargs
     /// reasoning_effort). Null = flags not passed (llama.cpp default).
     /// </summary>
     [ObservableProperty]
