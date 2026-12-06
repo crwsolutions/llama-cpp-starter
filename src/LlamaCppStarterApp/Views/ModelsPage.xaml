@@ -350,6 +350,8 @@
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -391,6 +393,20 @@
                                       IsChecked="{Binding CurrentParameters.EnableMetrics, Converter={StaticResource BoolNullableConverter}}"
                                       VerticalOptions="Center" Margin="0,0,0,4"
                                       SemanticProperties.Hint="--metrics in the startup command (default off in llama-server; required for the metrics cards on the Overview page)" />
+
+                                <Label Grid.Row="7" Grid.Column="0" Text="Fit to device memory" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <Picker Grid.Row="7" Grid.Column="1"
+                                    ItemsSource="{x:Static models:ProfileParameters.FitOptions}"
+                                    SelectedItem="{Binding CurrentParameters.Fit, Converter={StaticResource PickerDefaultConverter}}"
+                                    Style="{StaticResource FieldPicker}" Margin="0,0,0,4"
+                                    SemanticProperties.Hint="--fit on|off: adjust unset arguments to fit device memory" />
+
+                                <Label Grid.Row="8" Grid.Column="0" Text="Model load mode" Style="{StaticResource FieldLabel}" Margin="0,0,10,4" />
+                                <Picker Grid.Row="8" Grid.Column="1"
+                                    ItemsSource="{x:Static models:ProfileParameters.LoadModeOptions}"
+                                    SelectedItem="{Binding CurrentParameters.LoadMode, Converter={StaticResource PickerDefaultConverter}}"
+                                    Style="{StaticResource FieldPicker}" Margin="0,0,0,4"
+                                    SemanticProperties.Hint="--load-mode: choose how the model is loaded into memory" />
                             </Grid>
 
                             <!-- Speculation / MTP -->

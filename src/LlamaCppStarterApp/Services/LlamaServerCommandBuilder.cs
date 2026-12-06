@@ -142,6 +142,18 @@ public static class LlamaServerCommandBuilder
             args.Add(p.CacheTypeV);
         }
 
+        if (!string.IsNullOrWhiteSpace(p.Fit))
+        {
+            args.Add("--fit");
+            args.Add(p.Fit);
+        }
+
+        if (!string.IsNullOrWhiteSpace(p.LoadMode))
+        {
+            args.Add("--load-mode");
+            args.Add(p.LoadMode);
+        }
+
         // --rope-* (after the cache types)
         if (!string.IsNullOrWhiteSpace(p.RopeScaling))
         {

@@ -34,6 +34,10 @@ public partial class ProfileParameters : ObservableObject
     public static readonly IReadOnlyList<string> ThinkingOptions = new[] { DefaultPlaceholder }.Concat(ThinkingValues).ToArray();
     public static readonly IReadOnlyList<string> LogColorsValues = new[] { "on", "off", "auto" };
     public static readonly IReadOnlyList<string> LogColorsOptions = new[] { DefaultPlaceholder }.Concat(LogColorsValues).ToArray();
+    public static readonly IReadOnlyList<string> FitValues = new[] { "on", "off" };
+    public static readonly IReadOnlyList<string> FitOptions = new[] { DefaultPlaceholder }.Concat(FitValues).ToArray();
+    public static readonly IReadOnlyList<string> LoadModeValues = new[] { "none", "mmap", "mlock", "mmap+mlock", "dio" };
+    public static readonly IReadOnlyList<string> LoadModeOptions = new[] { DefaultPlaceholder }.Concat(LoadModeValues).ToArray();
 
     // --- Basic launch ---
 
@@ -94,6 +98,14 @@ public partial class ProfileParameters : ObservableObject
     /// <summary>--ubatch-size</summary>
     [ObservableProperty]
     public partial int? UbatchSize { get; set; }
+
+    /// <summary>--fit {on,off}</summary>
+    [ObservableProperty]
+    public partial string? Fit { get; set; }
+
+    /// <summary>--load-mode</summary>
+    [ObservableProperty]
+    public partial string? LoadMode { get; set; }
 
     /// <summary>--flash-attn {auto,on,off}</summary>
     [ObservableProperty]
@@ -297,6 +309,8 @@ public partial class ProfileParameters : ObservableObject
         ModelAlias = ModelAlias,
         BatchSize = BatchSize,
         UbatchSize = UbatchSize,
+        Fit = Fit,
+        LoadMode = LoadMode,
         FlashAttn = FlashAttn,
         CacheTypeK = CacheTypeK,
         CacheTypeV = CacheTypeV,
@@ -390,7 +404,7 @@ public partial class ProfileParameters : ObservableObject
         CtxSize is null && SplitMode is null && Ngl is null && TensorSplit is null
         && Threads is null && HostBind is null && NoHost is null && Parallel is null
         && Keep is null && CtxCheckpoints is null && ModelAlias is null
-        && BatchSize is null && UbatchSize is null && FlashAttn is null
+        && BatchSize is null && UbatchSize is null && Fit is null && LoadMode is null && FlashAttn is null
         && CacheTypeK is null && CacheTypeV is null
         && RopeScaling is null && RopeScale is null && RopeFreqBase is null && RopeFreqScale is null
         && SpecType is null && SpecDraftNMax is null && SpecDraftDevice is null && SpecDraftPath is null
