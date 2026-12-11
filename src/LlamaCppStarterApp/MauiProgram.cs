@@ -35,6 +35,7 @@ public static class MauiProgram
 
         // Register Views
         builder.Services.AddSingleton<AppShell>();
+        builder.Services.AddSingleton<AppWindow>();
 
         // Register repositories
         builder.Services.AddSingleton<IModelRepository, ModelRepository>();
