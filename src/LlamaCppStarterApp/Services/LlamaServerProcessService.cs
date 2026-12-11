@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using LlamaCppStarterApp.Models;
@@ -212,10 +213,20 @@ public class LlamaServerProcessService
                 try
                 {
                     await process.WaitForExitAsync();
-                    _lastExitCode = process.ExitCode;
+                    int exitCode = SafeExitCode(process);
+
+                    // Only this process may update the shared state. After an unload + a new
+                    // load, this stale task would otherwise see the NEW process's Starting
+                    // state and reset it to Idle, wiping the freshly started session.
+                    if (!ReferenceEquals(_process, process))
+                    {
+                        return;
+                    }
+
+                    _lastExitCode = exitCode;
                     if (_state is LlamaServerState.Starting or LlamaServerState.Running)
                     {
-                        RaiseLog($"llama-server stopped (exit code {_lastExitCode}).");
+                        RaiseLog($"llama-server stopped (exit code {exitCode}).");
                         State = LlamaServerState.Idle;
                         _process = null;
                         Session = null;
@@ -231,7 +242,12 @@ public class LlamaServerProcessService
         }
         catch (Exception ex)
         {
-            RaiseLog($"Fout bij opstarten: {ex.Message}");
+            // Include type + Win32 code: "The handle is invalid." alone does not say
+            // which call failed (CreateProcess vs. the output-read setup).
+            var detail = ex is Win32Exception wex
+                ? $"{ex.GetType().Name} (Win32 error {wex.ErrorCode}): {ex.Message}"
+                : $"{ex.GetType().Name}: {ex.Message}";
+            RaiseLog($"Fout bij opstarten: {detail}");
             State = LlamaServerState.Idle;
             _process = null;
             return false;
@@ -295,15 +311,25 @@ public class LlamaServerProcessService
             }
 
             _lastExitCode = SafeExitCode(process);
+
+            // Detach BEFORE the state change: StateChanged is raised synchronously and a
+            // subscriber may start a new process right here. FreeConsole() afterwards would
+            // tear the console out from under that fresh child ("The handle is invalid."
+            // on the next Start) — the race behind the intermittent reload failure.
+            DetachConsole();
+
             RaiseLog("Server stopped.");
             State = LlamaServerState.Idle;
             _process = null;
             Session = null;
             ModelName = null;
+            // Release the process handle and the stdout/stderr read handles: a reload
+            // cycle otherwise keeps one Process (plus its async read threads) alive
+            // per load.
+            process.Dispose();
         }
         finally
         {
-            // Detach after the wait so a pending Ctrl+C cannot reach our own app.
             DetachConsole();
             _operationLock.Release();
         }
